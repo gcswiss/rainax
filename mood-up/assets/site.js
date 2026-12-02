@@ -198,5 +198,76 @@
     });
   });
 
+  /* Download: passenden Store zuerst zeigen; auf Handys keine QR-Codes */
+  var ua = navigator.userAgent || "";
+  var isIOS = /iPhone|iPad|iPod/.test(ua) || (/Macintosh/.test(ua) && navigator.maxTouchPoints > 1);
+  var isAndroid = /Android/.test(ua);
+  if (isIOS || isAndroid) {
+    document.documentElement.classList.add("is-touch");
+    document.querySelectorAll("[data-stores]").forEach(function(box){
+      var mine = box.querySelector('[data-store="' + (isIOS ? "ios" : "android") + '"]');
+      if (mine) { box.insertBefore(mine, box.firstChild); mine.classList.add("is-first"); }
+    });
+  }
+
+  /* Business: Anfrageformular (Interesse vorwählen, prüfen, E-Mail öffnen) */
+  var lead = document.querySelector("form[data-lead]");
+  if (lead) {
+    var pick = function(v){
+      var r = lead.querySelector('[data-interest-value="' + v + '"]');
+      if (r) r.checked = true;
+    };
+    var m = /[?&]interesse=(gratis|pro|offen)\b/.exec(location.search);
+    if (m) pick(m[1]);
+    document.querySelectorAll("[data-lead-cta][data-interest]").forEach(function(a){
+      a.addEventListener("click", function(){ pick(a.dataset.interest); });
+    });
+    var leadErr = lead.querySelector("[data-lead-err]");
+    var labelOf = function(f){
+      var l = lead.querySelector('label[for="' + f.id + '"]');
+      return l ? l.textContent.replace(/\*/g, "").trim() : f.name;
+    };
+    lead.querySelectorAll("input,textarea").forEach(function(f){
+      f.addEventListener("input", function(){ if (f.getAttribute("aria-invalid") === "true" && f.value.trim()) { f.setAttribute("aria-invalid", "false"); } });
+    });
+    lead.addEventListener("submit", function(e){
+      e.preventDefault();
+      var first = null;
+      lead.querySelectorAll("[required]").forEach(function(f){
+        var v = f.value.trim();
+        var ok = f.type === "email" ? /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(v) : v.length > 1;
+        f.setAttribute("aria-invalid", ok ? "false" : "true");
+        if (!ok && !first) first = f;
+      });
+      leadErr.hidden = !first;
+      if (first) { first.focus(); return; }
+      var seg = lead.querySelector(".seg"), chosen = lead.querySelector("input[name=interest]:checked");
+      var lines = [seg.querySelector("legend").textContent.trim() + ": " + (chosen ? chosen.value : "")];
+      var msg = "";
+      lead.querySelectorAll(".field input,.field textarea").forEach(function(f){
+        var v = f.value.trim();
+        if (!v) return;
+        if (f.tagName === "TEXTAREA") msg = "\n\n" + v; else lines.push(labelOf(f) + ": " + v);
+      });
+      var biz = lead.querySelector("[name=business]").value.trim();
+      var url = "mailto:" + lead.dataset.to + "?subject=" + encodeURIComponent(lead.dataset.subject + " – " + biz) + "&body=" + encodeURIComponent(lines.join("\n") + msg);
+      (window.muOpenMail || function(u){ location.href = u; })(url);
+    });
+  }
+
+  /* Business: fixe Kontakt-Leiste auf dem Handy, sobald der Einstieg weggescrollt ist (nicht beim Formular) */
+  var sticky = document.querySelector("[data-sticky-cta]");
+  if (sticky) {
+    sticky.hidden = false;
+    document.documentElement.classList.add("has-sticky");
+    var heroEl = document.querySelector(".hero"), formSec = document.getElementById("kontakt");
+    var heroOut = false, formIn = false;
+    var upd = function(){ sticky.classList.toggle("is-on", heroOut && !formIn); };
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver(function(es){ heroOut = !es[0].isIntersecting; upd(); }).observe(heroEl);
+      new IntersectionObserver(function(es){ formIn = es[0].isIntersecting; upd(); }).observe(formSec);
+    } else { heroOut = true; upd(); }
+  }
+
   document.querySelectorAll("[data-year]").forEach(function(e){ e.textContent = new Date().getFullYear(); });
 })();

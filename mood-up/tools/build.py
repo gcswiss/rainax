@@ -16,7 +16,7 @@ ROOT = pathlib.Path(__file__).resolve().parent.parent
 
 NAV = [
     ("Die App", "#app", True),
-    ("Für Clubs", "#clubs", True),
+    ("Für Clubs", "business/", False),
     ("Preise", "preise/", False),
     ("FAQ", "faq/", False),
     ("Über uns", "ueber-uns/", False),
@@ -59,7 +59,7 @@ def rel(depth: int, target: str, is_home_anchor: bool) -> str:
     return base + target
 
 
-def header(depth: int, current: str | None, extra: str = "") -> str:
+def header(depth: int, current: str | None, extra: str = "", cta: tuple[str, str] | None = None) -> str:
     home = ("../" * depth) or "./"
     base = "../" * depth
     items = []
@@ -69,19 +69,20 @@ def header(depth: int, current: str | None, extra: str = "") -> str:
         items.append(f'<a href="{href}"{cur}>{label}</a>')
     nav = "\n      ".join(items)
     menu = "\n    ".join(items)
-    dl = rel(depth, "#download", True)
+    dl = rel(depth, "download/", False)
+    cta_label, cta_href = cta or ("App laden", dl)
     return f"""<header class="header" data-header>
   <div class="header__in">
     <a class="logo" href="{home}" aria-label="Mood Up – Startseite"><img class="logo__img" src="{base}assets/logo.webp" width="900" height="209" alt="Mood Up"></a>
     <nav class="nav" aria-label="Hauptmenü">
       {nav}
     </nav>{extra or "<!--LANGSELECT-->"}
-    <a class="btn btn--pink btn--sm header__cta" href="{dl}">App laden</a>
+    <a class="btn btn--pink btn--sm header__cta" href="{cta_href}">{cta_label}</a>
     <button class="burger" type="button" aria-controls="menu" aria-expanded="false" aria-label="Menü öffnen" data-open="Menü öffnen" data-close="Menü schliessen"><span></span><span></span></button>
   </div>
   <nav class="menu" id="menu" aria-label="Menü" hidden>
     {menu}
-    <a class="btn btn--pink" href="{dl}">App laden</a>
+    <a class="btn btn--pink" href="{cta_href}">{cta_label}</a>
   </nav>
 </header>"""
 
@@ -100,7 +101,7 @@ def footer(depth: int) -> str:
       </div>
       <div>
         <h3>App</h3>
-        <ul><li><a href="{a('#download')}">App Download</a></li><li><a href="{a('#app')}">So funktioniert's</a></li><li><a href="{a('#filter')}">Smart Filter</a></li><li><a href="{a('#clubs')}">Für Clubs</a></li></ul>
+        <ul><li><a href="{b}download/">App Download</a></li><li><a href="{a('#app')}">So funktioniert's</a></li><li><a href="{a('#filter')}">Smart Filter</a></li><li><a href="{b}business/">Für Clubs</a></li></ul>
       </div>
       <div>
         <h3>Mood Up</h3>
@@ -161,12 +162,12 @@ def offline_links(html: str) -> str:
     return html.replace('href="./"', 'href="index.html"')
 
 
-def page(slug: str, title: str, desc: str, body: str, header_extra: str = "") -> None:
+def page(slug: str, title: str, desc: str, body: str, header_extra: str = "", cta: tuple[str, str] | None = None) -> None:
     html = f"""{head(1, title, desc)}
 <body>
 <a class="skip" href="#main">Zum Inhalt springen</a>
 {ICONS}
-{header(1, slug + "/", header_extra)}
+{header(1, slug + "/", header_extra, cta)}
 <main id="main">
 {body}
 </main>
@@ -229,7 +230,7 @@ def build_pages() -> None:
     <div class="free-users reveal">
       <span class="plan__tag">Für Users</span>
       <p><b>Immer gratis.</b> Live-Map, Smart Filter, Chat und Lieblingslocations folgen kosten nichts.</p>
-      <a class="btn btn--pink btn--sm" href="../#download">App laden <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+      <a class="btn btn--pink btn--sm" href="../download/">App laden <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
     </div>
     <h2 class="plans__title reveal">Für Bars &amp; Clubs</h2>
     <div class="plans">
@@ -238,14 +239,14 @@ def build_pages() -> None:
         <h3 class="plan__price">CHF 0</h3>
         <p class="plan__sub">Alles, um gefunden zu werden.</p>
         <ul class="ticks"><li>Location auf der Karte</li><li>Party-Erstellung</li><li>Chat-Funktion für Users</li><li>Followers sammeln</li></ul>
-        <a class="btn btn--pink" href="../kontakt/">Gratis starten <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--pink" href="../business/index.html?interesse=gratis#kontakt">Gratis starten <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
       <article class="plan plan--pink reveal" style="--d:80ms">
         <span class="plan__tag">Pro</span>
         <h3 class="plan__price">CHF 49.90<small> / Monat</small></h3>
         <p class="plan__sub">Alles aus Gratis, dazu:</p>
         <ul class="ticks"><li>Statistik: Views und Klicks</li><li>Followers anschreiben</li><li>Storys posten</li></ul>
-        <a class="btn btn--ink" href="../kontakt/">Pro anfragen <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
+        <a class="btn btn--ink" href="../business/index.html?interesse=pro#kontakt">Pro anfragen <svg aria-hidden="true"><use href="#i-arrow"/></svg></a>
       </article>
     </div>
     <p class="note reveal">Fragen zu den Angeboten? <a href="../kontakt/">Schreib uns</a>.</p>
@@ -613,14 +614,23 @@ def build_delete_page() -> None:
 
 
 
+def build_landing_pages() -> None:
+    """Kampagnen-Einstieg /start/ (Gast oder Business?), /download/ für Gäste, /business/ für Betriebe."""
+    import landing
+    page("start", "Gast oder Business? | Mood Up", "", landing.start_body())
+    page("download", "App laden | Mood Up", "", landing.download_body())
+    page("business", "Für Bars & Clubs | Mood Up", "", landing.business_body(), cta=("Jetzt anfragen", "#kontakt"))
+
+
 # ---------------------------------------------------------------------------
 # Mehrsprachigkeit: /en/, /it/, /fr/ aus den deutschen Seiten erzeugen
 # ---------------------------------------------------------------------------
 SITE = "https://www.mood-up.ch/"
-TRANSLATED = ["index.html", "preise/index.html", "faq/index.html", "ueber-uns/index.html", "kontakt/index.html",
+TRANSLATED = ["index.html", "start/index.html", "download/index.html", "business/index.html", "preise/index.html", "faq/index.html", "ueber-uns/index.html", "kontakt/index.html",
               "impressum/index.html", "datenschutz/index.html", "agb/index.html"]
 LEGAL = {"impressum/index.html", "datenschutz/index.html", "agb/index.html"}
-ATTR_RE = re.compile(r'\b(alt|aria-label|title|placeholder|content|value|data-subject|data-l-name|data-l-mail|data-l-who|data-open|data-close)="([^"]*)"')
+NOINDEX = {"start/index.html"}  # Kampagnen-Einstieg: nur für Links aus Werbung/QR, nicht für Google
+ATTR_RE = re.compile(r'\b(alt|aria-label|title|placeholder|content|value|data-subject|data-l-name|data-l-mail|data-l-who|data-open|data-close|data-err)="([^"]*)"')
 URL_RE = re.compile(r'\b(href|src)="([^"]+)"')
 
 
@@ -731,7 +741,7 @@ def structured_data(src: str, page: str, lang: str) -> str:
                               "https://play.google.com/store/apps/details?id=com.mycompany.moodup"],
                "offers": {"@type": "Offer", "price": "0", "priceCurrency": "CHF"}}
         data = {"@context": "https://schema.org", "@graph": [org, site, app]}
-    elif page == "faq/index.html":
+    elif page in ("faq/index.html", "business/index.html"):
         qa = re.findall(r"<details[^>]*><summary>(.*?)<i[^>]*></i></summary><p>(.*?)</p></details>", src, re.S)
         data = {"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": UI[lang]["html_lang"],
                 "mainEntity": [{"@type": "Question", "name": _text(q), "acceptedAnswer": {"@type": "Answer", "text": _text(a)}} for q, a in qa]}
@@ -750,6 +760,8 @@ def finish(src: str, page: str, lang: str) -> str:
     links = f'<link rel="canonical" href="{canonical}">\n'
     if page not in LEGAL:
         links += head_links(page)
+    if page in NOINDEX:
+        links += '<meta name="robots" content="noindex, follow">\n'
     if legal_copy:  # deutscher Rechtstext in vier Ordnern: nur die deutsche Fassung soll gefunden werden
         links += '<meta name="robots" content="noindex, follow">\n'
     src = src.replace("</head>", links + "</head>", 1)
@@ -771,7 +783,8 @@ def finish(src: str, page: str, lang: str) -> str:
 def write_sitemap() -> None:
     from datetime import date
     today = date.today().isoformat()
-    urls = [public_url("de", p) for p in TRANSLATED] + [public_url(l, p) for l in LANGS for p in TRANSLATED if p not in LEGAL]
+    pages = [p for p in TRANSLATED if p not in NOINDEX]
+    urls = [public_url("de", p) for p in pages] + [public_url(l, p) for l in LANGS for p in pages if p not in LEGAL]
     urls.append(SITE + "konto-loeschen/")
     body = "".join(f"  <url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n" for u in urls)
     (ROOT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + body + "</urlset>\n", encoding="utf-8")
@@ -815,5 +828,6 @@ if __name__ == "__main__":
     update_home()
     build_pages()
     build_delete_page()
+    build_landing_pages()
     build_languages()
     print("ok")

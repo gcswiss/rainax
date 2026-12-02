@@ -38,6 +38,9 @@ Logo: `assets/logo.webp` (weiss) und `assets/logo-pink.webp` (Footer), Favicon a
 | Kontakt (mit Formular) | `kontakt/index.html` |
 | AGB, Impressum, Datenschutz | `agb/`, `impressum/`, `datenschutz/` |
 | Konto löschen (DE, EN, IT, FR) | `konto-loeschen/index.html` – Sprache per Dropdown oben rechts, `?lang=en` oder Browsersprache |
+| Einstieg «Gast oder Business?» | `start/index.html` – für Werbung, QR-Codes und Social-Links (`mood-up.ch/start/`); nicht bei Google gelistet |
+| Download für Gäste | `download/index.html` – Store-Buttons (am Handy wird der passende Store zuerst gezeigt), am Computer QR-Codes |
+| Landingpage Business | `business/index.html` – Nutzen, Leistungen, Ablauf, Preise, FAQ, Anfrageformular `#kontakt` (öffnet E-Mail an info@mood-up.ch). Links mit `?interesse=pro` bzw. `?interesse=gratis` wählen das Interesse vor |
 
 Gemeinsames Design und Verhalten: `assets/site.css`, `assets/site.js`. Kopfzeile, Footer und Unterseiten
 werden mit `python3 tools/build.py` erzeugt; Änderungen an Navigation oder Footer dort vornehmen und neu ausführen.
