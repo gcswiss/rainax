@@ -1494,7 +1494,6 @@ h1, h2, h3, h4, p { margin: 0; }
   width: 100%;
   height: 100%;
   object-fit: cover;
-  filter: grayscale(1);
 }
 .person__initials {
   position: absolute;
@@ -2008,9 +2007,9 @@ textarea.input { min-height: 170px; resize: vertical; }
 
   /* Team */
   .person__photo img,
-  .person__initials { transition: transform 1s var(--ease), color 0.6s var(--ease), filter 1s var(--ease); }
+  .person__initials { transition: transform 1s var(--ease), color 0.6s var(--ease); }
   .person:hover .person__photo img,
-  .person:focus-within .person__photo img { transform: scale(1.04); filter: grayscale(0); }
+  .person:focus-within .person__photo img { transform: scale(1.04); }
   .person:hover .person__initials { transform: scale(1.06); color: rgba(190, 205, 255, 0.28); }
 
   /* Dashboard-Kennzahlen */
