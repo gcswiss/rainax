@@ -2009,7 +2009,8 @@ textarea.input { min-height: 170px; resize: vertical; }
   /* Team */
   .person__photo img,
   .person__initials { transition: transform 1s var(--ease), color 0.6s var(--ease), filter 1s var(--ease); }
-  .person:hover .person__photo img { transform: scale(1.04); filter: grayscale(1) contrast(1.08); }
+  .person:hover .person__photo img,
+  .person:focus-within .person__photo img { transform: scale(1.04); filter: grayscale(0); }
   .person:hover .person__initials { transform: scale(1.06); color: rgba(190, 205, 255, 0.28); }
 
   /* Dashboard-Kennzahlen */
