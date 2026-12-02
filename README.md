@@ -120,3 +120,12 @@ Alle offenen Stellen sind im HTML mit `PLATZHALTER` kommentiert bzw. gelb markie
 - Bilder/Videos: «KI für Immobilien», Team-Porträts, Seitenanfänge der Unterseiten
 - Datenschutzerklärung: vorläufige Fassung unter `/datenschutz/`, von einer Fachperson prüfen lassen
   (Hosting-Anbieter ergänzen, sobald bekannt)
+
+## Änderungen an CSS oder JavaScript
+
+Browser behalten `style.css` und `main.js` 7 Tage im Speicher (siehe `.htaccess`). Damit eine Änderung
+sofort sichtbar ist, in allen HTML-Dateien die Versionsnummer hinter `?v=` erhöhen (z. B. auf das Datum):
+
+```bash
+grep -rl '?v=' --include=*.html . | xargs sed -i 's/?v=[0-9]*/?v=20261203/g'
+```
